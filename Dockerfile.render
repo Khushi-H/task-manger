@@ -15,10 +15,7 @@ RUN sed -i 's/^Listen 80$/Listen ${PORT}/' /etc/apache2/ports.conf \
   '    SetEnvIf X-Forwarded-Proto https HTTPS=on' \
   '    <Directory /var/www/html/public>' \
   '        AllowOverride All' \
-  '        AuthType Basic' \
-  '        AuthName "Task Manager"' \
-  '        AuthUserFile /etc/apache2/.htpasswd' \
-  '        Require valid-user' \
+  '        Require all granted' \
   '    </Directory>' \
   '</VirtualHost>' > /etc/apache2/sites-available/000-default.conf
 
@@ -28,4 +25,4 @@ COPY . .
 RUN rm -f bootstrap/cache/*.php \
  && composer install --no-dev --optimize-autoloader --no-interaction
 
-CMD ["sh", "-c", "htpasswd -cbB /etc/apache2/.htpasswd \"$APP_USER\" \"$APP_PASSWORD\" && php artisan migrate --force && php artisan optimize && chown -R www-data:www-data storage bootstrap/cache && exec apache2-foreground"]
+CMD ["sh", "-c", "php artisan migrate --force && php artisan optimize && chown -R www-data:www-data storage bootstrap/cache && exec apache2-foreground"]
